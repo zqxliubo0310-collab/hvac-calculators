@@ -91,9 +91,9 @@ export function WaterUseTable() {
   );
 }
 
-export function CostDefaultTable() {
+export function CostDefaultTable({ variant = "residential" }: { variant?: "residential" | "commercial" | "ac" | "furnace" }) {
   const money = (value: number) => `$${formatInt(value)}`;
-  const rows: string[][] = [
+  const residential: string[][] = [
     ["Central air conditioner", `${money(COST_DEFAULTS.centralAcPerTon.low)}–${money(COST_DEFAULTS.centralAcPerTon.high)} per ton`],
     ["Ducted heat pump", `${money(COST_DEFAULTS.heatPumpPerTon.low)}–${money(COST_DEFAULTS.heatPumpPerTon.high)} per ton`],
     ["Standard gas furnace", `${money(COST_DEFAULTS.furnaceStandard.low)}–${money(COST_DEFAULTS.furnaceStandard.high)} installed`],
@@ -103,6 +103,26 @@ export function CostDefaultTable() {
     ["Permit, if checked", `${money(COST_DEFAULTS.permit.low)}–${money(COST_DEFAULTS.permit.high)}`],
     ["Electrical upgrade, if checked", `${money(COST_DEFAULTS.electrical.low)}–${money(COST_DEFAULTS.electrical.high)}`],
   ];
+  const ac: string[][] = [
+    ["Central air conditioner", `${money(COST_DEFAULTS.centralAcPerTon.low)}–${money(COST_DEFAULTS.centralAcPerTon.high)} per ton`],
+    ["Permit, if checked", `${money(COST_DEFAULTS.permit.low)}–${money(COST_DEFAULTS.permit.high)}`],
+    ["Electrical upgrade, if checked", `${money(COST_DEFAULTS.electrical.low)}–${money(COST_DEFAULTS.electrical.high)}`],
+  ];
+  const furnace: string[][] = [
+    ["Standard gas furnace", `${money(COST_DEFAULTS.furnaceStandard.low)}–${money(COST_DEFAULTS.furnaceStandard.high)} installed`],
+    ["Condensing gas furnace", `${money(COST_DEFAULTS.furnaceCondensing.low)}–${money(COST_DEFAULTS.furnaceCondensing.high)} installed`],
+    ["Permit, if checked", `${money(COST_DEFAULTS.permit.low)}–${money(COST_DEFAULTS.permit.high)}`],
+    ["Electrical upgrade, if checked", `${money(COST_DEFAULTS.electrical.low)}–${money(COST_DEFAULTS.electrical.high)}`],
+  ];
+  const commercial: string[][] = [
+    ["Packaged rooftop unit", `${money(COST_DEFAULTS.commercialPackagedPerTon.low)}–${money(COST_DEFAULTS.commercialPackagedPerTon.high)} per ton`],
+    ["Commercial split system", `${money(COST_DEFAULTS.commercialSplitPerTon.low)}–${money(COST_DEFAULTS.commercialSplitPerTon.high)} per ton`],
+    ["VRF / multi-zone", `${money(COST_DEFAULTS.commercialVrfPerTon.low)}–${money(COST_DEFAULTS.commercialVrfPerTon.high)} per ton`],
+    ["Permit, if checked", `${money(COST_DEFAULTS.commercialPermit.low)}–${money(COST_DEFAULTS.commercialPermit.high)}`],
+    ["Electrical upgrade, if checked", `${money(COST_DEFAULTS.commercialElectrical.low)}–${money(COST_DEFAULTS.commercialElectrical.high)}`],
+  ];
+  const rows =
+    variant === "commercial" ? commercial : variant === "ac" ? ac : variant === "furnace" ? furnace : residential;
   return (
     <DataTable
       caption="Default planning bands. Edit them in the calculator. They are not a price survey."
