@@ -28,6 +28,9 @@ export function SiteHeader() {
               ))}
             </div>
           </details>
+          <Link href="/pricing" className="hover:text-pine">
+            Pricing
+          </Link>
           <Link href="/about" className="hover:text-pine">
             About
           </Link>

@@ -31,6 +31,7 @@ npm start
 | `/cfm-calculator` | Airflow from tons, sensible heat, or ACH |
 | `/water-heater-size-calculator` | First-hour worksheet and tankless flow |
 | `/hvac-replacement-cost-calculator` | Planning range and quote form |
+| `/pricing` | Optional HVAC Calculators Monthly subscription ($49.90/month via Waffo) |
 | `/about`, `/contact`, `/privacy`, `/terms` | Site information |
 | `/sitemap.xml`, `/robots.txt` | Generated from the host or `NEXT_PUBLIC_SITE_URL` |
 | `POST /api/lead` | Validates and stores a quote request |
@@ -48,6 +49,7 @@ Copy `.env.example` to `.env.local`. All of them are optional.
 | `NEXT_PUBLIC_ADSENSE_SLOT` | Ad unit slot id. The ad placement renders nothing until both this and the client id are set. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console verification token. Emits the google-site-verification meta tag when set. |
 | `LEAD_WEBHOOK_URL` | If set, each accepted lead is also POSTed as JSON to this URL. The request still succeeds when the file log works and the webhook fails; the failure is written to the server log. |
+| `NEXT_PUBLIC_WAFFO_CHECKOUT_URL` | Optional override for the public Waffo hosted-checkout URL. When empty, the Live product URL in `src/config/checkout.ts` is used. Do not put API keys here. |
 
 Leads are appended as one JSON object per line to `data/leads.jsonl` when that directory is writable, otherwise to `/tmp/hvac-sizing-tools/leads.jsonl`. Every lead is also written to stdout as `LEAD {…}`, which is the record you will see in Vercel function logs. The file is gitignored. On Vercel the filesystem copy is ephemeral, so set `LEAD_WEBHOOK_URL` if a person or system needs to receive the requests.
 

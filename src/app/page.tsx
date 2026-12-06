@@ -55,6 +55,9 @@ export default async function HomePage() {
           <Link href="/heat-pump-size-calculator" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
             Start with heat pump size
           </Link>
+          <Link href="/pricing" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+            Optional subscription
+          </Link>
         </div>
       </section>
       <ul className="mt-12 grid gap-4 sm:grid-cols-2">
