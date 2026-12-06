@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LeadForm } from "@/components/lead-form";
+import { SubscribeCta } from "@/components/subscribe-cta";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -434,6 +435,7 @@ export function CostCalculator({
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
                 No obligation. The ZIP is only used to route your request. It does not change the planning math above.
               </p>
+              <SubscribeCta variant="inline" className="mt-4" />
             </div>
           )
         ) : (

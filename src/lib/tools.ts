@@ -183,6 +183,7 @@ export function relatedTools(slug: string): Tool[] {
 }
 
 export const infoPages = [
+  { href: "/pricing", title: "Pricing", description: "Optional HVAC Calculators Monthly subscription at $49.90/month. Screening calculators stay free." },
   { href: "/about", title: "About", description: "What these HVAC and water heater calculators estimate, and what they leave to a contractor." },
   { href: "/contact", title: "Contact", description: "How to reach the operator of this site. Quote requests use the form, not email." },
   { href: "/privacy", title: "Privacy", description: "What the quote form collects, where a lead is stored, and how consent works." },

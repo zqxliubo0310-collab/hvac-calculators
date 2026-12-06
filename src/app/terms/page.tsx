@@ -37,6 +37,12 @@ export default function TermsPage() {
         anything. You can ask a contractor who contacts you to stop.
       </p>
       <p>
+        An optional paid plan named HVAC Calculators Monthly may be offered through a third-party hosted checkout
+        (currently Waffo). That plan is a monthly auto-renewing subscription billed in USD. Screening calculators on
+        this site remain usable without that subscription. Payment terms shown at checkout are those of the checkout
+        provider.
+      </p>
+      <p>
         The tools are provided as-is, without a warranty of accuracy, fitness for a particular house, or uninterrupted
         availability. To the extent the law allows, the operator is not liable for equipment you buy, for work a
         contractor performs, or for decisions you make from a screening result. Local code, utility rules, and
