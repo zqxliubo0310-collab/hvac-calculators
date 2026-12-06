@@ -12,8 +12,13 @@ export const COST_DEFAULTS = {
   heatPumpPerTon: { low: 2500, high: 4500 },
   miniSplitFirst: { low: 3500, high: 7000 },
   miniSplitAdded: { low: 1800, high: 3500 },
+  commercialPackagedPerTon: { low: 2500, high: 5500 },
+  commercialSplitPerTon: { low: 2200, high: 4800 },
+  commercialVrfPerTon: { low: 4000, high: 8500 },
   permit: { low: 150, high: 500 },
   electrical: { low: 800, high: 3000 },
+  commercialPermit: { low: 500, high: 2500 },
+  commercialElectrical: { low: 1500, high: 8000 },
 } as const;
 
 export const SYSTEMS = [
@@ -22,9 +27,26 @@ export const SYSTEMS = [
   { id: "ac-and-furnace", label: "Central air conditioner and gas furnace" },
   { id: "ducted-heat-pump", label: "Ducted heat pump" },
   { id: "ductless", label: "Ductless mini-split" },
+  { id: "commercial-packaged", label: "Packaged rooftop unit (RTU)" },
+  { id: "commercial-split", label: "Commercial split system" },
+  { id: "commercial-vrf", label: "VRF / multi-zone commercial" },
 ] as const;
 
 export type SystemId = (typeof SYSTEMS)[number]["id"];
+
+export const RESIDENTIAL_SYSTEMS = [
+  "central-ac",
+  "gas-furnace",
+  "ac-and-furnace",
+  "ducted-heat-pump",
+  "ductless",
+] as const satisfies readonly SystemId[];
+
+export const COMMERCIAL_SYSTEMS = [
+  "commercial-packaged",
+  "commercial-split",
+  "commercial-vrf",
+] as const satisfies readonly SystemId[];
 
 export type CostLine = {
   label: string;
@@ -44,6 +66,9 @@ export type CostInput = {
   heatPumpPerTon: MoneyBand;
   miniSplitFirst: MoneyBand;
   miniSplitAdded: MoneyBand;
+  commercialPackagedPerTon: MoneyBand;
+  commercialSplitPerTon: MoneyBand;
+  commercialVrfPerTon: MoneyBand;
   efficiencyMultiplier: number;
   ductMultiplier: number;
   laborMultiplier: number;
@@ -113,6 +138,39 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       low: adjusted.low,
       high: adjusted.high,
       detail: `${moneyPair(input.miniSplitFirst)} for the first indoor unit${zones > 1 ? ` + ${zones - 1} × ${moneyPair(input.miniSplitAdded)}` : ""} × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor. Duct condition is not applied.`,
+    });
+  }
+
+  if (input.system === "commercial-packaged") {
+    const raw = scale(input.commercialPackagedPerTon, input.tons);
+    const adjusted = scale(raw, input.efficiencyMultiplier * input.ductMultiplier * installFactor);
+    lines.push({
+      label: "Packaged rooftop unit",
+      low: adjusted.low,
+      high: adjusted.high,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialPackagedPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor`,
+    });
+  }
+
+  if (input.system === "commercial-split") {
+    const raw = scale(input.commercialSplitPerTon, input.tons);
+    const adjusted = scale(raw, input.efficiencyMultiplier * input.ductMultiplier * installFactor);
+    lines.push({
+      label: "Commercial split system",
+      low: adjusted.low,
+      high: adjusted.high,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialSplitPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor`,
+    });
+  }
+
+  if (input.system === "commercial-vrf") {
+    const raw = scale(input.commercialVrfPerTon, input.tons);
+    const adjusted = scale(raw, input.efficiencyMultiplier * installFactor);
+    lines.push({
+      label: "VRF / multi-zone commercial",
+      low: adjusted.low,
+      high: adjusted.high,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialVrfPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor. Distribution multiplier is not applied to VRF the same way as ducted RTUs.`,
     });
   }
 

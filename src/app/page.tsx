@@ -82,11 +82,23 @@ export default async function HomePage() {
         </p>
         <p>
           Bring a result to a licensed contractor. They still have to count the real walls, the blower, the electrical
-          service, and the price of the job in your ZIP. The quote form is on the{" "}
+          service, and the price of the job in your ZIP. Price a full system on the{" "}
           <Link href="/hvac-replacement-cost-calculator" className="text-pine underline">
-            replacement cost calculator
+            HVAC replacement cost calculator
+          </Link>
+          , or use the{" "}
+          <Link href="/ac-replacement-cost-calculator" className="text-pine underline">
+            AC
+          </Link>
+          ,{" "}
+          <Link href="/furnace-replacement-cost-calculator" className="text-pine underline">
+            furnace
+          </Link>
+          , and{" "}
+          <Link href="/commercial-hvac-cost-calculator" className="text-pine underline">
+            commercial HVAC
           </Link>{" "}
-          and at the bottom of every other tool.
+          cost pages when the scope is narrower. Quote forms sit on those pages and at the bottom of every other tool.
         </p>
       </section>
     </div>

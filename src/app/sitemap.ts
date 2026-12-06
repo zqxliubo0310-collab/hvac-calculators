@@ -8,7 +8,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", priority: 1 },
     ...tools.map((tool) => ({
       path: tool.href,
-      priority: tool.slug === "hvac-replacement-cost-calculator" ? 0.9 : 0.8,
+      priority: [
+        "hvac-replacement-cost-calculator",
+        "ac-replacement-cost-calculator",
+        "furnace-replacement-cost-calculator",
+        "commercial-hvac-cost-calculator",
+      ].includes(tool.slug)
+        ? 0.9
+        : 0.8,
     })),
     ...infoPages.map((page) => ({
       path: page.href,

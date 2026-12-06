@@ -5,7 +5,9 @@ import { LeadForm } from "@/components/lead-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
+  COMMERCIAL_SYSTEMS,
   COST_DEFAULTS,
+  RESIDENTIAL_SYSTEMS,
   SYSTEMS,
   estimateReplacementCost,
   type MoneyBand,
@@ -21,6 +23,9 @@ type BandKey =
   | "heatPumpPerTon"
   | "miniSplitFirst"
   | "miniSplitAdded"
+  | "commercialPackagedPerTon"
+  | "commercialSplitPerTon"
+  | "commercialVrfPerTon"
   | "permit"
   | "electrical";
 
@@ -31,17 +36,75 @@ const BAND_LABELS: Record<BandKey, string> = {
   heatPumpPerTon: "Ducted heat pump, per ton",
   miniSplitFirst: "Mini-split, first zone",
   miniSplitAdded: "Mini-split, each added zone",
+  commercialPackagedPerTon: "Packaged RTU, per ton",
+  commercialSplitPerTon: "Commercial split, per ton",
+  commercialVrfPerTon: "VRF commercial, per ton",
   permit: "Permit",
   electrical: "Electrical upgrade",
 };
+
+const RESIDENTIAL_BAND_KEYS: BandKey[] = [
+  "centralAcPerTon",
+  "furnaceStandard",
+  "furnaceCondensing",
+  "heatPumpPerTon",
+  "miniSplitFirst",
+  "miniSplitAdded",
+  "permit",
+  "electrical",
+];
+
+const COMMERCIAL_BAND_KEYS: BandKey[] = [
+  "commercialPackagedPerTon",
+  "commercialSplitPerTon",
+  "commercialVrfPerTon",
+  "permit",
+  "electrical",
+];
 
 function bandState(band: MoneyBand): { low: string; high: string } {
   return { low: String(band.low), high: String(band.high) };
 }
 
-export function CostCalculator() {
-  const [system, setSystem] = useState<SystemId>("ducted-heat-pump");
-  const [tons, setTons] = useState("3");
+function isCommercialSystem(system: SystemId): boolean {
+  return (COMMERCIAL_SYSTEMS as readonly string[]).includes(system);
+}
+
+export type CostCalculatorProps = {
+  /** Starting equipment selection. */
+  defaultSystem?: SystemId;
+  /** Limit which systems appear in the equipment control. */
+  allowedSystems?: readonly SystemId[];
+  /** Hide the equipment dropdown when the page is locked to one intent. */
+  lockSystem?: boolean;
+  defaultTons?: string;
+  maxTons?: number;
+  minTons?: number;
+};
+
+export function CostCalculator({
+  defaultSystem = "ducted-heat-pump",
+  allowedSystems,
+  lockSystem = false,
+  defaultTons,
+  maxTons,
+  minTons = 1,
+}: CostCalculatorProps = {}) {
+  const systems = (() => {
+    const pool = allowedSystems?.length
+      ? SYSTEMS.filter((item) => allowedSystems.includes(item.id))
+      : SYSTEMS.filter((item) => (RESIDENTIAL_SYSTEMS as readonly string[]).includes(item.id));
+    return pool.length > 0 ? pool : SYSTEMS.filter((item) => (RESIDENTIAL_SYSTEMS as readonly string[]).includes(item.id));
+  })();
+
+  const initialSystem = systems.some((item) => item.id === defaultSystem) ? defaultSystem : systems[0].id;
+  const commercialDefaults = isCommercialSystem(initialSystem);
+  const tonsCeiling = maxTons ?? (commercialDefaults ? 50 : 7.5);
+  const tonsFloor = commercialDefaults ? Math.max(minTons, 3) : minTons;
+  const initialTons = defaultTons ?? (commercialDefaults ? "10" : "3");
+
+  const [system, setSystem] = useState<SystemId>(initialSystem);
+  const [tons, setTons] = useState(initialTons);
   const [zones, setZones] = useState("2");
   const [furnace, setFurnace] = useState<"standard" | "condensing">("condensing");
   const [efficiency, setEfficiency] = useState("1");
@@ -56,16 +119,22 @@ export function CostCalculator() {
     heatPumpPerTon: bandState(COST_DEFAULTS.heatPumpPerTon),
     miniSplitFirst: bandState(COST_DEFAULTS.miniSplitFirst),
     miniSplitAdded: bandState(COST_DEFAULTS.miniSplitAdded),
-    permit: bandState(COST_DEFAULTS.permit),
-    electrical: bandState(COST_DEFAULTS.electrical),
+    commercialPackagedPerTon: bandState(COST_DEFAULTS.commercialPackagedPerTon),
+    commercialSplitPerTon: bandState(COST_DEFAULTS.commercialSplitPerTon),
+    commercialVrfPerTon: bandState(COST_DEFAULTS.commercialVrfPerTon),
+    permit: bandState(commercialDefaults ? COST_DEFAULTS.commercialPermit : COST_DEFAULTS.permit),
+    electrical: bandState(commercialDefaults ? COST_DEFAULTS.commercialElectrical : COST_DEFAULTS.electrical),
   });
+
+  const commercial = isCommercialSystem(system);
+  const editableBandKeys = commercial ? COMMERCIAL_BAND_KEYS : RESIDENTIAL_BAND_KEYS;
 
   const parsedBands = useMemo(() => {
     const output = {} as Record<BandKey, MoneyBand | null>;
     for (const key of Object.keys(bands) as BandKey[]) {
       const low = parseNumber(bands[key].low);
       const high = parseNumber(bands[key].high);
-      output[key] = inRange(low, 0, 100000) && inRange(high, 0, 100000) && low <= high ? { low, high } : null;
+      output[key] = inRange(low, 0, 500000) && inRange(high, 0, 500000) && low <= high ? { low, high } : null;
     }
     return output;
   }, [bands]);
@@ -75,9 +144,9 @@ export function CostCalculator() {
   const efficiencyN = parseNumber(efficiency);
   const ductsN = parseNumber(ducts);
   const laborN = parseNumber(labor);
-  const bandsOk = Object.values(parsedBands).every((band) => band != null);
+  const bandsOk = editableBandKeys.every((key) => parsedBands[key] != null);
   const numbersOk =
-    inRange(tonsN, 1, 7.5) &&
+    inRange(tonsN, tonsFloor, tonsCeiling) &&
     inRange(zonesN, 1, 8) &&
     inRange(efficiencyN, 1, 1.3) &&
     inRange(ductsN, 1, 1.3) &&
@@ -96,8 +165,11 @@ export function CostCalculator() {
           heatPumpPerTon: parsedBands.heatPumpPerTon as MoneyBand,
           miniSplitFirst: parsedBands.miniSplitFirst as MoneyBand,
           miniSplitAdded: parsedBands.miniSplitAdded as MoneyBand,
+          commercialPackagedPerTon: parsedBands.commercialPackagedPerTon as MoneyBand,
+          commercialSplitPerTon: parsedBands.commercialSplitPerTon as MoneyBand,
+          commercialVrfPerTon: parsedBands.commercialVrfPerTon as MoneyBand,
           efficiencyMultiplier: efficiencyN as number,
-          ductMultiplier: system === "ductless" ? 1 : (ductsN as number),
+          ductMultiplier: system === "ductless" || system === "commercial-vrf" ? 1 : (ductsN as number),
           laborMultiplier: laborN as number,
           includePermit: permitOn,
           permit: parsedBands.permit as MoneyBand,
@@ -112,19 +184,42 @@ export function CostCalculator() {
     : `${systemLabel}. Planning range not calculated.`;
 
   const jobType =
-    system === "central-ac" ? "central-ac" : system === "gas-furnace" ? "furnace" : system === "ductless" ? "mini-split" : system === "ac-and-furnace" ? "not-sure" : "heat-pump";
+    system === "central-ac"
+      ? "central-ac"
+      : system === "gas-furnace"
+        ? "furnace"
+        : system === "ductless"
+          ? "mini-split"
+          : system === "ac-and-furnace"
+            ? "not-sure"
+            : commercial
+              ? "not-sure"
+              : "heat-pump";
+
+  const showSystemSelect = !lockSystem && systems.length > 1;
+  const ductLabel = commercial ? "Distribution multiplier" : "Duct multiplier";
+  const ductHint = commercial
+    ? "1.00 reuses existing distribution. 1.30 stands in for major trunk or curb work, not a full redesign."
+    : "1.00 reuses existing ducts. 1.30 replaces main trunks and is not a full new duct installation.";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            id="cost-system"
-            label="Equipment"
-            value={system}
-            onChange={(value) => setSystem(value as SystemId)}
-            options={SYSTEMS.map((item) => ({ value: item.id, label: item.label }))}
-          />
+          {showSystemSelect ? (
+            <SelectField
+              id="cost-system"
+              label="Equipment"
+              value={system}
+              onChange={(value) => setSystem(value as SystemId)}
+              options={systems.map((item) => ({ value: item.id, label: item.label }))}
+            />
+          ) : (
+            <div className="rounded-xl border bg-card px-4 py-3 sm:col-span-2">
+              <p className="text-sm font-medium">Equipment</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">{systemLabel}</p>
+            </div>
+          )}
           {system === "ductless" ? (
             <NumberField id="cost-zones" label="Indoor units" value={zones} onChange={setZones} min={1} max={8} step={1} />
           ) : system === "gas-furnace" ? (
@@ -139,7 +234,16 @@ export function CostCalculator() {
               ]}
             />
           ) : (
-            <NumberField id="cost-tons" label="Nominal size" suffix="tons" value={tons} onChange={setTons} min={1} max={7.5} step={0.5} />
+            <NumberField
+              id="cost-tons"
+              label="Nominal size"
+              suffix="tons"
+              value={tons}
+              onChange={setTons}
+              min={tonsFloor}
+              max={tonsCeiling}
+              step={commercial ? 1 : 0.5}
+            />
           )}
           {system === "ac-and-furnace" ? (
             <SelectField
@@ -156,7 +260,11 @@ export function CostCalculator() {
           <SelectField
             id="cost-eff"
             label="Efficiency multiplier"
-            hint="Applied to air conditioners, heat pumps, and mini-splits. Not applied again to the furnace band. These planning multipliers are not SEER2 ratings."
+            hint={
+              commercial
+                ? "Planning multipliers for higher-efficiency commercial equipment. Not IEER or SEER2 nameplate ratings."
+                : "Applied to air conditioners, heat pumps, and mini-splits. Not applied again to the furnace band. These planning multipliers are not SEER2 ratings."
+            }
             value={efficiency}
             onChange={setEfficiency}
             options={[
@@ -165,17 +273,17 @@ export function CostCalculator() {
               { value: "1.3", label: "1.30 premium or cold-climate" },
             ]}
           />
-          {system === "ductless" ? null : (
+          {system === "ductless" || system === "commercial-vrf" ? null : (
             <SelectField
               id="cost-ducts"
-              label="Duct multiplier"
-              hint="1.00 reuses existing ducts. 1.30 replaces main trunks and is not a full new duct installation."
+              label={ductLabel}
+              hint={ductHint}
               value={ducts}
               onChange={setDucts}
               options={[
-                { value: "1", label: "1.00 reuse the ducts" },
+                { value: "1", label: commercial ? "1.00 reuse distribution" : "1.00 reuse the ducts" },
                 { value: "1.1", label: "1.10 minor repairs" },
-                { value: "1.3", label: "1.30 replace main trunks" },
+                { value: "1.3", label: commercial ? "1.30 major curb / trunk work" : "1.30 replace main trunks" },
               ]}
             />
           )}
@@ -207,7 +315,7 @@ export function CostCalculator() {
         <details className="rounded-xl border bg-card p-4">
           <summary className="cursor-pointer font-medium">Edit the planning bands</summary>
           <div className="mt-4 grid gap-4">
-            {(Object.keys(BAND_LABELS) as BandKey[]).map((key) => (
+            {editableBandKeys.map((key) => (
               <div key={key} className="grid gap-3 sm:grid-cols-[1fr_8rem_8rem] sm:items-end">
                 <p className="text-sm font-medium">{BAND_LABELS[key]}</p>
                 <NumberField
@@ -216,7 +324,7 @@ export function CostCalculator() {
                   value={bands[key].low}
                   onChange={(value) => setBands((current) => ({ ...current, [key]: { ...current[key], low: value } }))}
                   min={0}
-                  max={100000}
+                  max={500000}
                 />
                 <NumberField
                   id={`${key}-high`}
@@ -224,7 +332,7 @@ export function CostCalculator() {
                   value={bands[key].high}
                   onChange={(value) => setBands((current) => ({ ...current, [key]: { ...current[key], high: value } }))}
                   min={0}
-                  max={100000}
+                  max={500000}
                 />
               </div>
             ))}
@@ -254,10 +362,13 @@ export function CostCalculator() {
               />
               <div className="grid gap-3 text-sm leading-6">
                 <p>
-                  The default duct multiplier of 1.00 is a replacement that reuses existing ducts. 1.10 is minor repairs. 1.30 replaces main trunks and is not a full new duct installation. A mini-split does not use the duct multiplier. Permit and electrical allowances are included only if checked. Line sets beyond a simple install, cranes, pads, condensate pumps, flue changes, asbestos, and drywall are not separate lines.
+                  {commercial
+                    ? "Commercial defaults are light-commercial planning bands for packaged RTUs, split systems, and VRF. They are not a bid package, crane rental schedule, or engineered load. Controls, economizers, and refrigerant work beyond a straightforward swap are not separate lines unless you fold them into a band."
+                    : "The default duct multiplier of 1.00 is a replacement that reuses existing ducts. 1.10 is minor repairs. 1.30 replaces main trunks and is not a full new duct installation. A mini-split does not use the duct multiplier. Permit and electrical allowances are included only if checked. Line sets beyond a simple install, cranes, pads, condensate pumps, flue changes, asbestos, and drywall are not separate lines."}
                 </p>
                 <p>
-                  Efficiency choices of 1.00, 1.15, and 1.30 are planning multipliers, not SEER2 ratings. The ZIP on the quote form does not change this range and does not list local contractors.
+                  Efficiency choices of 1.00, 1.15, and 1.30 are planning multipliers, not SEER2 or IEER ratings. The ZIP on the
+                  quote form does not change this range and does not list local contractors.
                 </p>
                 <p>
                   Do not subtract the federal{" "}
@@ -274,18 +385,24 @@ export function CostCalculator() {
                   >
                     IRS FS-2025-05
                   </a>{" "}
-                  says that credit is not allowed for property placed in service after December 31, 2025, so do not deduct it from a 2026 installation cost. Earlier eligibility is not automatic. State and utility incentives are not estimated here and are not ruled out.
+                  says that credit is not allowed for property placed in service after December 31, 2025, so do not deduct it
+                  from a 2026 installation cost. Earlier eligibility is not automatic. State and utility incentives are not
+                  estimated here and are not ruled out.
                 </p>
               </div>
             </>
           ) : (
-            <p>Check the tons, zones, labor multiplier, and bands. Each low value has to be less than or equal to its high value.</p>
+            <p>
+              Check the tons, zones, labor multiplier, and bands. Each low value has to be less than or equal to its high
+              value.
+            </p>
           )}
         </ResultCard>
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <p className="mb-3 text-sm leading-6 text-muted-foreground">
-          The ZIP is for this quote request only. It does not change the planning range, and this page does not list local contractors.
+          The ZIP is for this quote request only. It does not change the planning range, and this page does not list local
+          contractors.
         </p>
         <LeadForm defaultJobType={jobType} context={context} />
       </div>

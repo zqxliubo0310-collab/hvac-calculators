@@ -237,28 +237,38 @@ export const waterHeaterGuide: Guide = {
 
 export const costGuide: Guide = {
   paragraphs: [
-    "This page builds a planning range. It does not report the average price of an air conditioner, a furnace, a heat pump, or a mini-split, because this site has not run a price survey and will not invent one. Every dollar figure starts as a round band written in the form. You can open the assumptions and change the low and the high before you read the total. The total is the sum of those bands after a few multipliers, which are also written out in the result. If a contractor’s number falls outside the range, the range was the wrong assumption, not a fact the contractor has violated.",
-    "Capacity equipment is estimated per ton. The default central-air band is $1,800 to $3,200 per ton, and the default ducted heat pump band is $2,500 to $4,500 per ton, for equipment and a straightforward install with ducts reused. A gas furnace is a flat band rather than a per-ton band: $3,200 to $5,800 for a standard-efficiency furnace and $4,500 to $8,200 for a condensing furnace. A mini-split uses $3,500 to $7,000 for the first indoor unit and outdoor unit, plus $1,800 to $3,500 for each added indoor unit. Those are budgeting figures chosen so the math is easy to audit. Replace them with numbers from a local bid if you have one.",
-    "Three multipliers sit on the install subtotal. The efficiency multiplier is 1.00, 1.15, or 1.30 for standard, higher-efficiency, or premium cold-climate equipment. They are not SEER2 ratings. It is applied to air conditioners, heat pumps, and mini-splits. It is not applied to the furnace, because the furnace band you picked is already the efficiency choice. The duct multiplier is 1.00 if the ducts stay, 1.10 for minor repairs, and 1.30 if main trunks are being replaced. That is not a full new duct system. It is not applied to a ductless system. The labor multiplier defaults to 1.00. It is a factor you set because you know your market, not a regional cost index. Leave it alone unless you have a reason.",
-    "Permit and electrical work are flat bands added after those multipliers, and only if you check them. The permit default is $150 to $500. The electrical default is $800 to $3,000 for a new circuit or panel work. Unchecked, they add nothing. A long line set, a crane, a condensate pump, a pad, a new flue on a non-condensing swap, asbestos, and drywall are not in the model. Do not subtract IRC §25C. IRS FS-2025-05 does not allow that federal credit for property placed in service after December 31, 2025, including a 2026 installation. State and utility incentives are separate and are not estimated.",
-    "Read the lines, not only the span. A 3-ton central air conditioner at the default band, standard efficiency, ducts reused, and labor at 1.00 is 3 × $1,800 to 3 × $3,200, or $5,400 to $9,600, before any permit or electrical box. The width is intentional. Two bids inside a wide band can both be honest. Two bids far apart usually mean the scope is not the same.",
-    "The form sends a quote request. It does not reserve a price, and it does not schedule an install. You can attach the planning range as a note so the contractor sees the scope you had in mind. Use the heat pump, mini-split, and water heater calculators to decide that scope first. A useful request says what equipment, what size screen, and what ZIP. A licensed contractor still has to look at the house, the ducts, the electrical service, and the load.",
+    "This HVAC pricing calculator builds a 2026 planning range for a new HVAC system cost. It does not publish a surveyed average for an air conditioner, furnace, heat pump, or mini-split. Every dollar figure starts as a round band you can edit in the form. The total is those bands after efficiency, duct, and labor multipliers, each written out in the result so you can audit the arithmetic.",
+    "Capacity equipment is estimated per ton. The default central-air band is $1,800 to $3,200 per ton, and the default ducted heat pump band is $2,500 to $4,500 per ton, for equipment and a straightforward install with ducts reused. A gas furnace is a flat band: $3,200 to $5,800 standard, or $4,500 to $8,200 condensing. A mini-split uses $3,500 to $7,000 for the first indoor unit plus $1,800 to $3,500 for each added head. Replace any band with numbers from a local bid.",
+    "Brand tiers such as Carrier, Trane, Lennox, Goodman, and Rheem sit inside those bands rather than as separate rows. Premium nameplates and longer warranties usually push toward the high end; value brands and bare installs sit lower. Square footage drives tonnage, and tonnage drives the air-conditioner and heat-pump lines. A larger house needs more tons, not a different formula.",
+    "The efficiency multiplier is 1.00, 1.15, or 1.30 for standard, higher-efficiency, or premium cold-climate equipment. Those are planning steps, not SEER2 ratings, but they stand in for stepping up SEER2 or HSPF2. Furnace efficiency is chosen by picking the standard or condensing band instead. The duct multiplier is 1.00 if ducts stay, 1.10 for minor repairs, and 1.30 if main trunks are replaced. Labor defaults to 1.00; raise it when you know your metro runs hotter, and lower it when you have soft local numbers.",
+    "Permit and electrical work are flat bands added after those multipliers when checked. A 3-ton central air conditioner at the default band, standard efficiency, ducts reused, and labor at 1.00 is $5,400 to $9,600 before those boxes. Sister tools narrow the intent: AC-only, furnace-only, and commercial HVAC each keep their own defaults and copy.",
+    "The form sends a quote request. It does not reserve a price. Use the heat pump and mini-split sizing calculators to decide scope first. A licensed contractor still has to see the house, the ducts, the electrical service, and the load.",
   ],
   faqs: [
     {
+      question: "How does this HVAC pricing calculator work?",
+      answer:
+        "It multiplies editable planning bands by tonnage (or furnace type), then by efficiency, duct, and labor multipliers you can see on the page. The result is a budgeting span for a new HVAC system cost conversation, not a national average and not a contractor bid.",
+    },
+    {
+      question: "Can I use this as a new HVAC system cost calculator for 2026?",
+      answer:
+        "Yes, as a planning tool. Defaults reflect straightforward US residential replacements with ducts reused. Do not subtract the expired federal IRC §25C credit from a 2026 install. Edit the bands if you already have local quotes.",
+    },
+    {
       question: "Are these average installed prices?",
       answer:
-        "No. They are planning bands written into the calculator so you can see the arithmetic. They are not a national average, not a price index, and not a quote. Change the low and high figures if you have local numbers.",
+        "No. They are planning bands written into the calculator so you can see the arithmetic. They are not a national average, not a price index, and not a quote.",
     },
     {
       question: "Why is the range so wide?",
       answer:
-        "The default bands are already wide, and the efficiency, duct, and labor multipliers stretch them further. Equipment brand, job difficulty, and what is included in “install” move real bids by as much as the band. A wide range is a better budgeting tool than a fake precise average.",
+        "The default bands are already wide, and the efficiency, duct, and labor multipliers stretch them further. Brand, job difficulty, and what is included in “install” move real bids by as much as the band.",
     },
     {
       question: "What costs are left out?",
       answer:
-        "Line-set length beyond a simple install, cranes, pads, condensate pumps, flue changes, asbestos, drywall, and incentive paperwork are not line items unless you fold them into a band yourself. Permits and electrical work are included only when those boxes are checked.",
+        "Long line sets, cranes, pads, condensate pumps, flue changes, asbestos, drywall, and incentive paperwork are not line items unless you fold them into a band. Permits and electrical work are included only when those boxes are checked.",
     },
     {
       question: "Does submitting the form lock in a price?",
@@ -268,17 +278,131 @@ export const costGuide: Guide = {
     {
       question: "Who will contact me?",
       answer:
-        "You are agreeing that this site and heating, cooling, and plumbing contractors it works with may call, text, or email you about the request. The request is stored for the operator and, if a lead webhook is configured, forwarded there. Consent is not required to use the calculators.",
+        "You are agreeing that this site and heating, cooling, and plumbing contractors it works with may call, text, or email you about the request. Consent is not required to use the calculators.",
     },
     {
       question: "What is the cost of AC replacement on this page?",
       answer:
-        "For a central air conditioner only, the default planning band is $1,800 to $3,200 per ton before the efficiency, duct, and labor multipliers. A 3-ton unit at those defaults and a labor multiplier of 1.00 is $5,400 to $9,600. That span is the same in every ZIP. It is not the cost of AC replacement in your town. Replace the band if you have a bid.",
+        "For a central air conditioner only, the default planning band is $1,800 to $3,200 per ton before multipliers. A 3-ton unit at those defaults and labor 1.00 is $5,400 to $9,600. For an AC-only workflow, use the dedicated AC replacement cost estimator.",
     },
     {
       question: "Does this find AC replacement near me?",
       answer:
-        "No. There is no map, no contractor list, and no ZIP-based price. The quote form collects a ZIP so a request can be forwarded to contractors the operator works with. Sending it does not mean someone serves that ZIP, and it does not change the planning range.",
+        "No. There is no map, no contractor list, and no ZIP-based price. The quote form collects a ZIP so a request can be forwarded. Sending it does not mean someone serves that ZIP.",
+    },
+  ],
+};
+
+export const acCostGuide: Guide = {
+  paragraphs: [
+    "This AC replacement cost estimator is locked to a central air conditioner: indoor coil and outdoor condenser. It is the same math as the full HVAC replacement calculator, but the defaults and copy stay on cooling so searchers who want an air conditioner only are not asked to price a furnace or heat pump first.",
+    "The default planning band is $1,800 to $3,200 per ton for equipment and a straightforward install that reuses existing ducts. A 2-ton screen is $3,600 to $6,400 at labor 1.00 and standard efficiency. A 3-ton screen is $5,400 to $9,600. A 4-ton screen is $7,200 to $12,800. Those spans are budgeting tools, not city-by-city averages.",
+    "Home size enters through tonnage. Rough residential screens often land near one ton per 400 to 750 square feet depending on climate and envelope. Use the heat pump sizing calculator’s cooling result if you need a tonnage screen before you price. This page will not invent a Manual J.",
+    "SEER2 steps show up as the efficiency multiplier: 1.00 for a standard condenser, 1.15 for a higher-efficiency step, and 1.30 for a premium machine. They are not nameplate SEER2 values, but they move the band the way stepping up efficiency usually moves a bid. Brand choice—Carrier, Trane, Lennox, Goodman, Rheem, and others—also sits inside the band rather than as a separate switch.",
+    "Duct multiplier 1.00 reuses the ducts, 1.10 covers minor repairs, and 1.30 stands in for main trunk work. Labor starts at 1.00; coastal and high-cost metros often need more. Permit and electrical allowances are optional flat bands after the install math. Line-set length, a crane, a pad, and drywall are not separate rows.",
+    "If you also need a furnace, switch to the furnace replacement calculator or the combined HVAC replacement cost calculator. Commercial rooftop and VRF jobs belong on the commercial HVAC cost calculator. Requesting a quote here does not lock a price; a contractor still has to see the house.",
+  ],
+  faqs: [
+    {
+      question: "How accurate is this AC replacement cost estimator?",
+      answer:
+        "It is accurate as arithmetic on the bands you set. It is not a surveyed local average. Replace the per-ton band with numbers from bids you already have, then compare scope line by line.",
+    },
+    {
+      question: "What does a 3-ton central air conditioner cost on this page?",
+      answer:
+        "At the default $1,800–$3,200 per ton band, efficiency 1.00, ducts reused, and labor 1.00, the planning range is $5,400 to $9,600 before optional permit or electrical allowances.",
+    },
+    {
+      question: "Does higher SEER2 always cost more?",
+      answer:
+        "Usually yes for the equipment line. This calculator uses 1.00 / 1.15 / 1.30 planning multipliers instead of typing a SEER2 number. Real invoices also change with brand, coil match, and installer markup.",
+    },
+    {
+      question: "Should I replace the furnace at the same time?",
+      answer:
+        "Only if the furnace is near end of life or the coil match requires it. Price AC alone here, or price both on the full HVAC replacement cost calculator with the combined equipment option.",
+    },
+    {
+      question: "Does ZIP code change the AC price?",
+      answer:
+        "No. Labor is a multiplier you set. The ZIP on the form is only for routing a quote request. It does not look up local contractors or published city rates.",
+    },
+  ],
+};
+
+export const furnaceCostGuide: Guide = {
+  paragraphs: [
+    "This furnace replacement cost calculator prices a gas furnace only. It uses flat installed bands instead of a per-ton formula, because residential furnaces are sold by AFUE and input BTU more than by cooling tons. Standard-efficiency defaults are $3,200 to $5,800. Condensing, about 95% AFUE or higher, defaults to $4,500 to $8,200.",
+    "Those bands already stand in for the efficiency choice, so the efficiency multiplier used on air conditioners is not applied again to the furnace line. If you are replacing a matched AC and furnace together, use the full HVAC replacement cost calculator and pick the combined equipment option instead of stacking two separate pages.",
+    "Duct condition still matters. Multiplier 1.00 reuses the supply and return. 1.10 covers sealing or small repairs. 1.30 stands in for replacing main trunks and is not a full redesign of every run. Condensing furnaces also need a PVC vent path and a condensate plan; if that work is heavy in your house, push the band or the labor multiplier up rather than trusting the low end.",
+    "Brand and heat exchanger warranties move bids inside the same span. A builder-grade swap with a short warranty sits lower. A premium Carrier, Trane, or similar nameplate with a longer heat-exchanger warranty sits higher. Square footage shows up indirectly: a larger load needs a larger furnace input, and larger cabinets and venting often cost more even when the calculator keeps one flat band.",
+    "Regional labor is the labor multiplier. Leave it at 1.00 until you know your market. High-cost coastal metros often need 1.15 to 1.40. Soft rural markets can sit under 1.00. Permit and electrical allowances are optional after the install math. A new circuit for a furnace is less common than for a heat pump, but panel work still appears on some change-outs.",
+    "Pair this page with the AC replacement cost estimator when you are sequencing cooling next, or with the commercial HVAC cost calculator when the building is light-commercial rather than a house. The quote form requests contact; it does not book an install or freeze a number.",
+  ],
+  faqs: [
+    {
+      question: "How much does a furnace replacement cost in this calculator?",
+      answer:
+        "At defaults with ducts reused and labor 1.00, a standard furnace plans at $3,200 to $5,800 and a condensing furnace at $4,500 to $8,200 before optional permit or electrical allowances.",
+    },
+    {
+      question: "Should I choose 80% or 95% AFUE?",
+      answer:
+        "Condensing furnaces cost more up front and need proper venting and condensate disposal. They can cut fuel use in cold climates. This page does not run a fuel-bill model; it only shows the installed planning bands for each type.",
+    },
+    {
+      question: "Is a furnace replacement cheaper than a full HVAC system?",
+      answer:
+        "Often yes, because you are not buying a condenser and coil. If both the furnace and AC are old, contractors may price a matched system. Compare this page with the HVAC replacement cost calculator before you decide.",
+    },
+    {
+      question: "Do I need new ducts with a furnace swap?",
+      answer:
+        "Not always. Many replacements reuse ducts. Use the duct multiplier for minor repairs or main trunk work. A full Manual D redesign is outside this tool.",
+    },
+    {
+      question: "Can I get local furnace quotes from this page?",
+      answer:
+        "You can send a quote request with your ZIP. That is not a directory and not a locked price. A contractor still has to inspect the venting, gas line, and existing equipment.",
+    },
+  ],
+};
+
+export const commercialCostGuide: Guide = {
+  paragraphs: [
+    "This commercial HVAC cost calculator is aimed at US light-commercial budgeting: packaged rooftop units, commercial split systems, and VRF. It is not a load calculation, a crane schedule, or a bid form. Defaults are per-ton planning bands you can edit, with larger tonnage limits than the residential tools.",
+    "Packaged RTUs default to $2,500 to $5,500 per ton. Commercial splits default to $2,200 to $4,800 per ton. VRF defaults to $4,000 to $8,500 per ton. A 10-ton RTU at efficiency 1.00, distribution 1.00, and labor 1.00 therefore plans at $25,000 to $55,000 before optional permit and electrical allowances. That width is intentional; curb adapters, economizers, and after-hours labor move real numbers quickly.",
+    "Tonnage still follows the building load, not the marketing brochure. Retail, small office, and restaurant change-outs often land from about 5 to 25 tons. Larger plants belong with an engineer. Distribution multiplier 1.00 assumes the existing duct or curb path mostly works. 1.30 stands in for major trunk or curb work, not a full redesign. VRF skips that duct multiplier because refrigerant piping and branch controllers dominate the install story.",
+    "Efficiency multipliers of 1.00, 1.15, and 1.30 are planning steps toward higher IEER or cold-climate performance, not typed nameplate ratings. Brand and controls packages—Carrier, Trane, Daikin, Mitsubishi, and others—live inside the band. Labor starts at 1.00; union markets, night work, and city logistics usually need more. Commercial permit and electrical defaults are wider than residential because panels, disconnects, and inspections scale with the equipment.",
+    "Use the residential HVAC, AC, or furnace calculators when the job is a house. Those pages keep homeowner bands and copy. This page stays on commercial scopes so “commercial HVAC cost calculator” searches land on matching inputs.",
+    "Submitting the form asks for a conversation about quotes. It does not award a contract. Have a contractor or mechanical engineer confirm load, refrigerant, structural curb capacity, and electrical service before anyone orders equipment.",
+  ],
+  faqs: [
+    {
+      question: "What does this commercial HVAC cost calculator include?",
+      answer:
+        "Editable per-ton bands for packaged RTUs, commercial splits, and VRF, plus efficiency, distribution, and labor multipliers. Optional permit and electrical allowances can be added after the install subtotal.",
+    },
+    {
+      question: "Is a 10-ton rooftop replacement really $25,000 to $55,000?",
+      answer:
+        "That is the default planning span at $2,500–$5,500 per ton with no extra multipliers. Real bids swing with curb adapters, economizers, crane time, controls, and whether the change-out is like-for-like.",
+    },
+    {
+      question: "How is this different from the residential HVAC calculator?",
+      answer:
+        "Commercial defaults use higher per-ton bands, larger tonnage limits, and equipment types aimed at light-commercial buildings. Residential AC and furnace pages keep homeowner scopes and prices.",
+    },
+    {
+      question: "Does VRF need duct multipliers?",
+      answer:
+        "This tool does not apply the distribution multiplier to VRF the same way it does to ducted RTUs and splits. Branch controllers, line sets, and indoor units dominate that scope; fold unusual piping into the band if needed.",
+    },
+    {
+      question: "Can I use this for a budget before engineering?",
+      answer:
+        "Yes, as an early budgeting span. It is not a substitute for load calculations, code review, or a contractor’s detailed proposal.",
     },
   ],
 };
@@ -291,4 +415,7 @@ export const guides = {
   "cfm-calculator": cfmGuide,
   "water-heater-size-calculator": waterHeaterGuide,
   "hvac-replacement-cost-calculator": costGuide,
+  "ac-replacement-cost-calculator": acCostGuide,
+  "furnace-replacement-cost-calculator": furnaceCostGuide,
+  "commercial-hvac-cost-calculator": commercialCostGuide,
 } as const;

@@ -95,6 +95,9 @@ describe("replacement cost", () => {
       heatPumpPerTon: COST_DEFAULTS.heatPumpPerTon,
       miniSplitFirst: COST_DEFAULTS.miniSplitFirst,
       miniSplitAdded: COST_DEFAULTS.miniSplitAdded,
+      commercialPackagedPerTon: COST_DEFAULTS.commercialPackagedPerTon,
+      commercialSplitPerTon: COST_DEFAULTS.commercialSplitPerTon,
+      commercialVrfPerTon: COST_DEFAULTS.commercialVrfPerTon,
       efficiencyMultiplier: 1,
       ductMultiplier: 1,
       laborMultiplier: 1,
@@ -105,6 +108,33 @@ describe("replacement cost", () => {
     });
     assert.equal(result.low, 5400);
     assert.equal(result.high, 9600);
+  });
+
+  it("multiplies the default commercial RTU band by tons", () => {
+    const result = estimateReplacementCost({
+      system: "commercial-packaged",
+      tons: 10,
+      zones: 1,
+      furnace: "standard",
+      centralAcPerTon: COST_DEFAULTS.centralAcPerTon,
+      furnaceStandard: COST_DEFAULTS.furnaceStandard,
+      furnaceCondensing: COST_DEFAULTS.furnaceCondensing,
+      heatPumpPerTon: COST_DEFAULTS.heatPumpPerTon,
+      miniSplitFirst: COST_DEFAULTS.miniSplitFirst,
+      miniSplitAdded: COST_DEFAULTS.miniSplitAdded,
+      commercialPackagedPerTon: COST_DEFAULTS.commercialPackagedPerTon,
+      commercialSplitPerTon: COST_DEFAULTS.commercialSplitPerTon,
+      commercialVrfPerTon: COST_DEFAULTS.commercialVrfPerTon,
+      efficiencyMultiplier: 1,
+      ductMultiplier: 1,
+      laborMultiplier: 1,
+      includePermit: false,
+      permit: COST_DEFAULTS.commercialPermit,
+      includeElectrical: false,
+      electrical: COST_DEFAULTS.commercialElectrical,
+    });
+    assert.equal(result.low, 25000);
+    assert.equal(result.high, 55000);
   });
 });
 

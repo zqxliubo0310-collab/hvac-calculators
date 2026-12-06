@@ -84,10 +84,59 @@ export const tools = [
     title: "HVAC Replacement Cost Calculator",
     shortTitle: "HVAC replacement cost",
     description:
-      "US residential planning range for replacing a central air conditioner, gas furnace, ducted heat pump, or ductless mini-split. The default reuses existing ducts. Replacing main trunks is a higher duct multiplier, not a full new duct installation. The ZIP is for the quote request only. It does not change the math or list local contractors.",
+      "US residential planning range for replacing a central air conditioner, gas furnace, ducted heat pump, or ductless mini-split. Edit the bands, efficiency, ducts, and labor. The ZIP is for the quote request only.",
     unit: "Range",
     jobType: "not-sure",
-    related: ["heat-pump-size-calculator", "mini-split-size-calculator", "water-heater-size-calculator"],
+    related: [
+      "ac-replacement-cost-calculator",
+      "furnace-replacement-cost-calculator",
+      "commercial-hvac-cost-calculator",
+    ],
+  },
+  {
+    slug: "ac-replacement-cost-calculator",
+    href: "/ac-replacement-cost-calculator",
+    title: "AC Replacement Cost Calculator",
+    shortTitle: "AC replacement cost",
+    description:
+      "US residential planning range for a new central air conditioner only. Set tons, efficiency, duct reuse, and labor, then compare the span with local bids.",
+    unit: "Range",
+    jobType: "central-ac",
+    related: [
+      "hvac-replacement-cost-calculator",
+      "furnace-replacement-cost-calculator",
+      "heat-pump-size-calculator",
+    ],
+  },
+  {
+    slug: "furnace-replacement-cost-calculator",
+    href: "/furnace-replacement-cost-calculator",
+    title: "Furnace Replacement Cost Calculator",
+    shortTitle: "Furnace replacement cost",
+    description:
+      "US residential planning range for a standard or condensing gas furnace replacement. Adjust duct and labor multipliers, then request contractor quotes.",
+    unit: "Range",
+    jobType: "furnace",
+    related: [
+      "hvac-replacement-cost-calculator",
+      "ac-replacement-cost-calculator",
+      "commercial-hvac-cost-calculator",
+    ],
+  },
+  {
+    slug: "commercial-hvac-cost-calculator",
+    href: "/commercial-hvac-cost-calculator",
+    title: "Commercial HVAC Cost Calculator",
+    shortTitle: "Commercial HVAC cost",
+    description:
+      "Light-commercial planning ranges for packaged rooftop units, commercial splits, and VRF by tonnage. Built for US budgeting conversations, not engineered bids.",
+    unit: "Range",
+    jobType: "not-sure",
+    related: [
+      "hvac-replacement-cost-calculator",
+      "ac-replacement-cost-calculator",
+      "furnace-replacement-cost-calculator",
+    ],
   },
 ] as const satisfies readonly Tool[];
 
