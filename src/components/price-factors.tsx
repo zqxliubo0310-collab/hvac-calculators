@@ -59,6 +59,18 @@ export function CostPageLinks() {
           <span className="block text-sm text-muted-foreground">Gas furnace only</span>
         </li>
         <li>
+          <Link href="/heat-pump-cost-calculator" className="text-pine underline">
+            Heat pump cost calculator
+          </Link>
+          <span className="block text-sm text-muted-foreground">Ducted heat pump install</span>
+        </li>
+        <li>
+          <Link href="/mini-split-cost-calculator" className="text-pine underline">
+            Mini-split cost calculator
+          </Link>
+          <span className="block text-sm text-muted-foreground">Ductless by zone count</span>
+        </li>
+        <li>
           <Link href="/commercial-hvac-cost-calculator" className="text-pine underline">
             Commercial HVAC cost calculator
           </Link>

@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       <p>
         A hidden field is there to catch automated submissions. Leave it blank. The server checks the form, limits how
         often one network address can submit, and stores the request. Storage is a line in the server log and, when the
-        disk allows it, a JSON lines file on the server. If the environment variable <code>LEAD_WEBHOOK_URL</code> is
+        disk allows it, a JSON lines file on the server. If <code>RESEND_API_KEY</code> and <code>LEAD_FROM_EMAIL</code> are set, a copy is emailed to <code>LEAD_NOTIFY_EMAIL</code> (defaulting to the operator inbox). If the environment variable <code>LEAD_WEBHOOK_URL</code> is
         set, the same JSON is also sent to that address. The raw network address is not written into the lead. A short
         hash of it is, so the operator can spot repeats.
       </p>

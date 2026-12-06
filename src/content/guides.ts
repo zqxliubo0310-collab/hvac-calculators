@@ -246,6 +246,16 @@ export const costGuide: Guide = {
   ],
   faqs: [
     {
+      question: "How much does a new HVAC system cost in 2026?",
+      answer:
+        "On this planner, a typical US baseline 3-ton central air conditioner at default bands, standard efficiency, ducts reused, and labor 1.00 lands around $5,400 to $9,600 before optional permit or electrical allowances. A ducted heat pump uses a higher per-ton band. California, New York, and other high-cost metros often need the 1.25 region multiplier. These are planning ranges, not surveyed city averages.",
+    },
+    {
+      question: "What is the average commercial HVAC replacement cost?",
+      answer:
+        "This residential page does not invent a national commercial average. For light-commercial packaged rooftop, split, and VRF planning bands, use the commercial HVAC cost calculator. A default 10-ton packaged RTU at US baseline plans around $25,000 to $55,000 before extras. Real bids swing with curb adapters, cranes, and controls.",
+    },
+    {
       question: "How does this HVAC pricing calculator work?",
       answer:
         "It multiplies editable planning bands by tonnage (or furnace type), then by efficiency, duct, and labor multipliers you can see on the page. The result is a budgeting span for a new HVAC system cost conversation, not a national average and not a contractor bid.",
@@ -407,6 +417,84 @@ export const commercialCostGuide: Guide = {
   ],
 };
 
+
+export const heatPumpCostGuide: Guide = {
+  paragraphs: [
+    "This heat pump cost calculator prices a ducted heat pump install or replacement for US homes in 2026. It uses the same transparent planning bands as the full HVAC replacement tool, locked to ducted heat pump equipment so searchers who already know they want a heat pump are not asked to price a furnace first.",
+    "The default band is $2,500 to $4,500 per ton for equipment and a straightforward install that reuses existing ducts. A 2-ton screen is $5,000 to $9,000 at labor 1.00, efficiency 1.00, and the US baseline region. A 3-ton screen is $7,500 to $13,500. A 4-ton screen is $10,000 to $18,000. Raise the state/region multiplier for California, New York, and other high-cost metros.",
+    "Tonnage should come from a load screen, not a brochure. Prefill this page from the heat pump sizing calculator with a ?tons= query, or type the nominal size yourself. Cold-climate models and higher efficiency steps use the 1.15 or 1.30 efficiency multipliers; those are planning steps, not typed HSPF2 or SEER2 ratings.",
+    "Brand tiers such as Carrier, Trane, Mitsubishi, and Bosch sit inside the band. Duct multiplier 1.00 reuses ducts, 1.10 covers minor repairs, and 1.30 stands in for main trunk work. Permit and electrical allowances are optional after the install math. Line-set length, a crane, a pad, and drywall are not separate rows.",
+    "If the house needs ductless heads instead, switch to the mini-split cost calculator. Central air only belongs on the AC replacement cost calculator. Commercial rooftops belong on the commercial HVAC cost calculator. The quote form appears after you see a planning range so you can decide whether you want local bids.",
+    "Submitting a request does not lock a price. A licensed contractor still has to confirm the load, the electrical service, the refrigerant path, and the real install scope at your ZIP.",
+  ],
+  faqs: [
+    {
+      question: "How much does a heat pump cost to install in 2026?",
+      answer:
+        "At this page’s defaults, a 3-ton ducted heat pump plans at $7,500 to $13,500 before optional permit or electrical allowances and before a high-cost region multiplier. Edit the band if you already have local quotes.",
+    },
+    {
+      question: "Can I bring tons from the sizing calculator?",
+      answer:
+        "Yes. The heat pump sizing calculator links here with a tons query parameter so the nominal size matches your screening result. You can still change tons on this page.",
+    },
+    {
+      question: "Is a heat pump more expensive than a furnace and AC?",
+      answer:
+        "Often the heat pump line sits higher per ton than central air alone, but you may avoid a separate furnace. Compare this page with the HVAC replacement cost calculator’s combined option when both heat and cool need replacement.",
+    },
+    {
+      question: "Do California and New York cost more?",
+      answer:
+        "Usually yes for labor and permitting. Use the California / New York / high-cost metros region (1.25) as a planning start, then replace the band with local bids.",
+    },
+    {
+      question: "Does the quote form change the estimate?",
+      answer:
+        "No. The form appears after your free planning range. The ZIP routes a request for contractor quotes; it does not change the math.",
+    },
+  ],
+};
+
+export const miniSplitCostGuide: Guide = {
+  paragraphs: [
+    "This mini-split cost calculator prices ductless installation for US homes in 2026 by the number of indoor units. It reuses the residential mini-split bands from the main HVAC replacement tool and locks the equipment to ductless so zone-count searchers get matching defaults.",
+    "Defaults are $3,500 to $7,000 for the first indoor unit and outdoor unit, plus $1,800 to $3,500 for each added head. A one-zone system at efficiency 1.00, labor 1.00, and US baseline therefore plans at $3,500 to $7,000. A two-zone system plans at $5,300 to $10,500. A three-zone system plans at $7,100 to $14,000 before optional permit or electrical allowances.",
+    "State and region multipliers matter here too. High-cost coastal metros often need 1.15 to 1.25 even when the equipment package is identical. The duct multiplier does not apply to ductless systems; difficult line-set paths should be folded into the band or the labor multiplier instead.",
+    "Efficiency multipliers of 1.00, 1.15, and 1.30 stand in for stepping up SEER2 or cold-climate performance. Brand choice—Mitsubishi, Fujitsu, Daikin, LG, and others—lives inside the band. Pair this page with the mini-split BTU calculator to size rooms before you count heads.",
+    "If the house already has ducts and you want a single outdoor unit for the whole home, compare the heat pump cost calculator. Central air only stays on the AC page. Commercial VRF belongs on the commercial HVAC cost calculator.",
+    "The contractor quote form stays hidden until you have a planning range. Requesting quotes does not reserve a price; a contractor still has to see wall locations, electrical capacity, and line-set routes.",
+    "Read the lines, not only the span. A wide band is intentional: two honest installers can land far apart when mounting height, line-set length, or electrical work differs. Replace any default with numbers from a local bid when you have one, and keep the state/region multiplier honest for your metro.",
+  ],
+  faqs: [
+    {
+      question: "How much does a mini-split cost to install?",
+      answer:
+        "At defaults, the first zone plans at $3,500 to $7,000 and each added indoor unit adds $1,800 to $3,500 before region and efficiency multipliers. A two-zone US baseline screen is $5,300 to $10,500.",
+    },
+    {
+      question: "How many zones do I need?",
+      answer:
+        "Usually one indoor unit per room or open area you want to condition independently. Size each room on the mini-split BTU calculator, then set the zone count here.",
+    },
+    {
+      question: "Are mini-splits cheaper than ducted heat pumps?",
+      answer:
+        "Single-zone jobs can undercut a full ducted replacement. Multi-zone packages can meet or exceed ducted heat pump totals. Compare both calculators with the same home in mind.",
+    },
+    {
+      question: "Does region change mini-split pricing?",
+      answer:
+        "Yes. Labor and permitting differ widely across US states. Use the state/region control, especially for California, New York, and other high-cost metros.",
+    },
+    {
+      question: "When does the quote form appear?",
+      answer:
+        "After you have a free planning range. Then you can ask for formal quotes from licensed contractors for your ZIP without changing the estimate math.",
+    },
+  ],
+};
+
 export const guides = {
   "heat-pump-size-calculator": heatPumpGuide,
   "mini-split-size-calculator": miniSplitGuide,
@@ -417,5 +505,7 @@ export const guides = {
   "hvac-replacement-cost-calculator": costGuide,
   "ac-replacement-cost-calculator": acCostGuide,
   "furnace-replacement-cost-calculator": furnaceCostGuide,
+  "heat-pump-cost-calculator": heatPumpCostGuide,
+  "mini-split-cost-calculator": miniSplitCostGuide,
   "commercial-hvac-cost-calculator": commercialCostGuide,
 } as const;

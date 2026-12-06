@@ -72,6 +72,7 @@ export type CostInput = {
   efficiencyMultiplier: number;
   ductMultiplier: number;
   laborMultiplier: number;
+  regionMultiplier: number;
   includePermit: boolean;
   permit: MoneyBand;
   includeElectrical: boolean;
@@ -94,7 +95,7 @@ function add(a: MoneyBand, b: MoneyBand): MoneyBand {
 
 export function estimateReplacementCost(input: CostInput): CostResult {
   const lines: CostLine[] = [];
-  const installFactor = input.laborMultiplier;
+  const installFactor = input.laborMultiplier * input.regionMultiplier;
 
   if (input.system === "central-ac" || input.system === "ac-and-furnace") {
     const raw = scale(input.centralAcPerTon, input.tons);
@@ -103,7 +104,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: "Central air conditioner",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${input.tons} tons × ${moneyPair(input.centralAcPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor`,
+      detail: `${input.tons} tons × ${moneyPair(input.centralAcPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor × ${input.regionMultiplier} region`,
     });
   }
 
@@ -114,7 +115,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: input.furnace === "condensing" ? "Condensing gas furnace" : "Standard gas furnace",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${moneyPair(band)} installed band × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor. The furnace band already stands in for efficiency, so the efficiency multiplier is not applied again.`,
+      detail: `${moneyPair(band)} installed band × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor × ${input.regionMultiplier} region. The furnace band already stands in for efficiency, so the efficiency multiplier is not applied again.`,
     });
   }
 
@@ -125,7 +126,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: "Ducted heat pump",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${input.tons} tons × ${moneyPair(input.heatPumpPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor`,
+      detail: `${input.tons} tons × ${moneyPair(input.heatPumpPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} ducts × ${input.laborMultiplier} labor × ${input.regionMultiplier} region`,
     });
   }
 
@@ -137,7 +138,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: zones === 1 ? "Single-zone mini-split" : `${zones}-zone mini-split`,
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${moneyPair(input.miniSplitFirst)} for the first indoor unit${zones > 1 ? ` + ${zones - 1} × ${moneyPair(input.miniSplitAdded)}` : ""} × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor. Duct condition is not applied.`,
+      detail: `${moneyPair(input.miniSplitFirst)} for the first indoor unit${zones > 1 ? ` + ${zones - 1} × ${moneyPair(input.miniSplitAdded)}` : ""} × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor × ${input.regionMultiplier} region. Duct condition is not applied.`,
     });
   }
 
@@ -148,7 +149,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: "Packaged rooftop unit",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${input.tons} tons × ${moneyPair(input.commercialPackagedPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor`,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialPackagedPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor × ${input.regionMultiplier} region`,
     });
   }
 
@@ -159,7 +160,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: "Commercial split system",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${input.tons} tons × ${moneyPair(input.commercialSplitPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor`,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialSplitPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.ductMultiplier} distribution × ${input.laborMultiplier} labor × ${input.regionMultiplier} region`,
     });
   }
 
@@ -170,7 +171,7 @@ export function estimateReplacementCost(input: CostInput): CostResult {
       label: "VRF / multi-zone commercial",
       low: adjusted.low,
       high: adjusted.high,
-      detail: `${input.tons} tons × ${moneyPair(input.commercialVrfPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor. Distribution multiplier is not applied to VRF the same way as ducted RTUs.`,
+      detail: `${input.tons} tons × ${moneyPair(input.commercialVrfPerTon)} per ton × ${input.efficiencyMultiplier} efficiency × ${input.laborMultiplier} labor × ${input.regionMultiplier} region. Distribution multiplier is not applied to VRF the same way as ducted RTUs.`,
     });
   }
 
@@ -205,6 +206,54 @@ function moneyPair(band: MoneyBand): string {
       maximumFractionDigits: 0,
     }).format(value);
   return `${format(band.low)}–${format(band.high)}`;
+}
+
+
+/** Illustrative split of a planning total into equipment vs labor/install shares. */
+export const PLANNING_EQUIPMENT_SHARE = 0.55;
+export const PLANNING_LABOR_SHARE = 0.45;
+
+export function splitPlanningTotal(total: MoneyBand): { equipment: MoneyBand; labor: MoneyBand; total: MoneyBand } {
+  return {
+    equipment: {
+      low: total.low * PLANNING_EQUIPMENT_SHARE,
+      high: total.high * PLANNING_EQUIPMENT_SHARE,
+    },
+    labor: {
+      low: total.low * PLANNING_LABOR_SHARE,
+      high: total.high * PLANNING_LABOR_SHARE,
+    },
+    total,
+  };
+}
+
+export type ComparisonRow = {
+  areaLabel: string;
+  tons: number;
+  equipment: MoneyBand;
+  labor: MoneyBand;
+  total: MoneyBand;
+};
+
+export function buildTonComparisonRows(
+  input: Omit<CostInput, "tons" | "zones"> & { zones?: number },
+  rows: { areaLabel: string; tons: number }[],
+): ComparisonRow[] {
+  return rows.map((row) => {
+    const result = estimateReplacementCost({
+      ...input,
+      tons: row.tons,
+      zones: input.zones ?? 1,
+    });
+    const split = splitPlanningTotal({ low: result.low, high: result.high });
+    return {
+      areaLabel: row.areaLabel,
+      tons: row.tons,
+      equipment: split.equipment,
+      labor: split.labor,
+      total: split.total,
+    };
+  });
 }
 
 export { moneyPair };

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { CLIMATES, GLASS, INSULATION, type ClimateId, type GlassId, type InsulationId } from "@/lib/calc/heat-pump";
 import { ROOM_USES, sizeMiniSplit, type RoomUseId } from "@/lib/calc/mini-split";
 import { formatInt, formatPercent } from "@/lib/format";
@@ -155,6 +157,17 @@ export function MiniSplitCalculator() {
                   .join("\n"),
               ].join("\n")}
             />
+            <div className="grid gap-3 rounded-xl border border-pine/30 bg-background p-4">
+              <p className="text-sm leading-6 font-medium">
+                Need a {result.rooms.length}-zone mini-split? Estimate total installation cost.
+              </p>
+              <Link
+                href={`/mini-split-cost-calculator?zones=${result.rooms.length}`}
+                className={cn(buttonVariants(), "h-11 justify-center")}
+              >
+                Estimate {result.rooms.length}-zone mini-split install cost →
+              </Link>
+            </div>
           </>
         ) : (
           <p>Each room needs 40 to 2,000 ft² and a ceiling from 7 to 14 ft.</p>

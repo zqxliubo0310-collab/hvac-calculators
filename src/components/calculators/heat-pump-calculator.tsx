@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   CLIMATES,
@@ -13,7 +14,9 @@ import {
   type InsulationId,
 } from "@/lib/calc/heat-pump";
 import { formatFixed, formatInt, formatTons } from "@/lib/format";
+import { buttonVariants } from "@/components/ui/button";
 import { Formula, NumberField, ResultCard, SelectField, Stat, inRange, parseNumber } from "@/components/fields";
+import { cn } from "@/lib/utils";
 
 export function HeatPumpCalculator() {
   const [area, setArea] = useState("1800");
@@ -99,6 +102,23 @@ export function HeatPumpCalculator() {
                 `Tons = BTU/h ÷ 12,000. Suggestion = smallest half-ton at or above the larger tons.`,
               ].join("\n")}
             />
+            <div className="grid gap-3 rounded-xl border border-pine/30 bg-background p-4">
+              <p className="text-sm leading-6 font-medium">
+                Need a {result.suggestedTons.toFixed(1)}-ton heat pump? Estimate total installation cost.
+              </p>
+              <Link
+                href={`/heat-pump-cost-calculator?tons=${result.suggestedTons}`}
+                className={cn(buttonVariants(), "h-11 justify-center")}
+              >
+                Estimate {result.suggestedTons.toFixed(1)}-ton heat pump install cost →
+              </Link>
+              <Link
+                href={`/ac-replacement-cost-calculator?tons=${Math.max(1, Math.ceil(result.coolingTons * 2) / 2)}`}
+                className={cn(buttonVariants({ variant: "outline" }), "h-11 justify-center")}
+              >
+                Or price cooling only ({formatTons(result.coolingTons)} tons AC) →
+              </Link>
+            </div>
           </>
         ) : (
           <p>Enter a floor area from 200 to 20,000 ft² and a ceiling height from 7 to 14 ft.</p>

@@ -14,10 +14,16 @@ export function LeadForm({
   defaultJobType = "not-sure",
   context = "",
   id = "quote",
+  headline = "Request local quotes",
+  intro = "Name, ZIP, and a phone or email. This does not reserve a price.",
+  submitLabel = "Request quotes",
 }: {
   defaultJobType?: JobTypeId;
   context?: string;
   id?: string;
+  headline?: string;
+  intro?: string;
+  submitLabel?: string;
 }) {
   const pathname = usePathname();
   const [name, setName] = useState("");
@@ -91,10 +97,8 @@ export function LeadForm({
   return (
     <form id={id} data-lead-form className="no-print grid gap-4 rounded-2xl border bg-card p-5" onSubmit={onSubmit} noValidate>
       <div>
-        <h2 className="text-2xl">Request local quotes</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Name, ZIP, and a phone or email. This does not reserve a price.
-        </p>
+        <h2 className="text-2xl">{headline}</h2>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{intro}</p>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-name`}>Name</Label>
@@ -209,7 +213,7 @@ export function LeadForm({
         </p>
       ) : null}
       <Button type="submit" className="h-11" disabled={status === "submitting"}>
-        {status === "submitting" ? "Sending…" : "Request quotes"}
+        {status === "submitting" ? "Sending…" : submitLabel}
       </Button>
     </form>
   );
