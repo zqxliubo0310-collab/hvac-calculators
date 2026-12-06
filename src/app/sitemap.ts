@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "hvac-replacement-cost-calculator",
         "ac-replacement-cost-calculator",
         "furnace-replacement-cost-calculator",
+        "heat-pump-cost-calculator",
+        "mini-split-cost-calculator",
         "commercial-hvac-cost-calculator",
       ].includes(tool.slug)
         ? 0.9

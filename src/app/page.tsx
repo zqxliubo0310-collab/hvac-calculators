@@ -95,6 +95,14 @@ export default async function HomePage() {
             furnace
           </Link>
           , and{" "}
+          <Link href="/heat-pump-cost-calculator" className="text-pine underline">
+            heat pump
+          </Link>
+          ,{" "}
+          <Link href="/mini-split-cost-calculator" className="text-pine underline">
+            mini-split
+          </Link>
+          , and{" "}
           <Link href="/commercial-hvac-cost-calculator" className="text-pine underline">
             commercial HVAC
           </Link>{" "}

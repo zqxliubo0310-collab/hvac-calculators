@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { LeadForm } from "@/components/lead-form";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,6 +15,7 @@ import {
   type MoneyBand,
   type SystemId,
 } from "@/lib/calc/replacement-cost";
+import { REGIONS, getRegion, type RegionId } from "@/lib/calc/regions";
 import { formatMoney } from "@/lib/format";
 import { Formula, NumberField, ResultCard, SelectField, Stat, inRange, parseNumber } from "@/components/fields";
 
@@ -71,15 +74,13 @@ function isCommercialSystem(system: SystemId): boolean {
 }
 
 export type CostCalculatorProps = {
-  /** Starting equipment selection. */
   defaultSystem?: SystemId;
-  /** Limit which systems appear in the equipment control. */
   allowedSystems?: readonly SystemId[];
-  /** Hide the equipment dropdown when the page is locked to one intent. */
   lockSystem?: boolean;
   defaultTons?: string;
   maxTons?: number;
   minTons?: number;
+  defaultZones?: string;
 };
 
 export function CostCalculator({
@@ -89,7 +90,9 @@ export function CostCalculator({
   defaultTons,
   maxTons,
   minTons = 1,
+  defaultZones = "2",
 }: CostCalculatorProps = {}) {
+  const searchParams = useSearchParams();
   const systems = (() => {
     const pool = allowedSystems?.length
       ? SYSTEMS.filter((item) => allowedSystems.includes(item.id))
@@ -101,17 +104,28 @@ export function CostCalculator({
   const commercialDefaults = isCommercialSystem(initialSystem);
   const tonsCeiling = maxTons ?? (commercialDefaults ? 50 : 7.5);
   const tonsFloor = commercialDefaults ? Math.max(minTons, 3) : minTons;
-  const initialTons = defaultTons ?? (commercialDefaults ? "10" : "3");
+  const queryTons = searchParams.get("tons");
+  const queryZones = searchParams.get("zones");
+  const parsedQueryTons = queryTons != null ? parseNumber(queryTons) : null;
+  const initialTons =
+    parsedQueryTons != null && inRange(parsedQueryTons, tonsFloor, tonsCeiling)
+      ? String(parsedQueryTons)
+      : (defaultTons ?? (commercialDefaults ? "10" : "3"));
+  const parsedQueryZones = queryZones != null ? parseNumber(queryZones) : null;
+  const initialZones =
+    parsedQueryZones != null && inRange(parsedQueryZones, 1, 8) ? String(Math.round(parsedQueryZones)) : defaultZones;
 
   const [system, setSystem] = useState<SystemId>(initialSystem);
   const [tons, setTons] = useState(initialTons);
-  const [zones, setZones] = useState("2");
+  const [zones, setZones] = useState(initialZones);
   const [furnace, setFurnace] = useState<"standard" | "condensing">("condensing");
   const [efficiency, setEfficiency] = useState("1");
   const [ducts, setDucts] = useState("1");
   const [labor, setLabor] = useState("1");
+  const [regionId, setRegionId] = useState<RegionId>("us-baseline");
   const [permitOn, setPermitOn] = useState(false);
   const [electricalOn, setElectricalOn] = useState(false);
+  const [showQuoteForm, setShowQuoteForm] = useState(false);
   const [bands, setBands] = useState<Record<BandKey, { low: string; high: string }>>({
     centralAcPerTon: bandState(COST_DEFAULTS.centralAcPerTon),
     furnaceStandard: bandState(COST_DEFAULTS.furnaceStandard),
@@ -126,8 +140,10 @@ export function CostCalculator({
     electrical: bandState(commercialDefaults ? COST_DEFAULTS.commercialElectrical : COST_DEFAULTS.electrical),
   });
 
+
   const commercial = isCommercialSystem(system);
   const editableBandKeys = commercial ? COMMERCIAL_BAND_KEYS : RESIDENTIAL_BAND_KEYS;
+  const region = getRegion(regionId);
 
   const parsedBands = useMemo(() => {
     const output = {} as Record<BandKey, MoneyBand | null>;
@@ -171,6 +187,7 @@ export function CostCalculator({
           efficiencyMultiplier: efficiencyN as number,
           ductMultiplier: system === "ductless" || system === "commercial-vrf" ? 1 : (ductsN as number),
           laborMultiplier: laborN as number,
+          regionMultiplier: region.multiplier,
           includePermit: permitOn,
           permit: parsedBands.permit as MoneyBand,
           includeElectrical: electricalOn,
@@ -180,7 +197,7 @@ export function CostCalculator({
 
   const systemLabel = SYSTEMS.find((item) => item.id === system)?.label ?? "Replacement";
   const context = result
-    ? `${systemLabel}. Planning range ${formatMoney(result.low)} to ${formatMoney(result.high)}. Assumptions were edited on the calculator.`
+    ? `${systemLabel}. Region ${region.label} (${region.multiplier}). Planning range ${formatMoney(result.low)} to ${formatMoney(result.high)}. Assumptions were edited on the calculator.`
     : `${systemLabel}. Planning range not calculated.`;
 
   const jobType =
@@ -258,6 +275,17 @@ export function CostCalculator({
             />
           ) : null}
           <SelectField
+            id="cost-region"
+            label="State / region"
+            hint="Planning multiplier for US labor and market differences. California and New York metros often sit near 1.25; many Midwest markets near 0.90. This is not a ZIP price index."
+            value={regionId}
+            onChange={(value) => setRegionId(value as RegionId)}
+            options={REGIONS.map((item) => ({
+              value: item.id,
+              label: `${item.label} (${item.multiplier.toFixed(2)}) — ${item.detail}`,
+            }))}
+          />
+          <SelectField
             id="cost-eff"
             label="Efficiency multiplier"
             hint={
@@ -290,7 +318,7 @@ export function CostCalculator({
           <NumberField
             id="cost-labor"
             label="Labor multiplier"
-            hint="1.00 unless you already know your market runs higher or lower. This is not a regional index."
+            hint="1.00 unless you already know your market runs higher or lower. Stacks with the state/region multiplier."
             value={labor}
             onChange={setLabor}
             min={0.7}
@@ -344,7 +372,7 @@ export function CostCalculator({
               <Stat
                 label="Planning range"
                 value={`${formatMoney(result.low)} – ${formatMoney(result.high)}`}
-                detail="Typical estimate built from the bands and multipliers above. Not a quote."
+                detail={`Typical 2026 estimate with ${region.label} at ${region.multiplier.toFixed(2)}. Not a quote.`}
               />
               <ul className="grid gap-2 text-sm leading-6">
                 {result.lines.map((line) => (
@@ -358,36 +386,17 @@ export function CostCalculator({
               </ul>
               <Formula
                 title="How the total is built"
-                text="Install lines are band × capacity (when the band is per ton or per added zone) × the multipliers that apply. Permit and electrical bands are added afterward, and only if checked."
+                text="Install lines are band × capacity (when the band is per ton or per added zone) × efficiency × ducts × labor × state/region. Permit and electrical bands are added afterward, and only if checked."
               />
               <div className="grid gap-3 text-sm leading-6">
                 <p>
-                  {commercial
-                    ? "Commercial defaults are light-commercial planning bands for packaged RTUs, split systems, and VRF. They are not a bid package, crane rental schedule, or engineered load. Controls, economizers, and refrigerant work beyond a straightforward swap are not separate lines unless you fold them into a band."
-                    : "The default duct multiplier of 1.00 is a replacement that reuses existing ducts. 1.10 is minor repairs. 1.30 replaces main trunks and is not a full new duct installation. A mini-split does not use the duct multiplier. Permit and electrical allowances are included only if checked. Line sets beyond a simple install, cranes, pads, condensate pumps, flue changes, asbestos, and drywall are not separate lines."}
+                  Regional labor differences are real across the United States. A California or New York metro job often
+                  costs more than the same scope in the Midwest even when the equipment is identical. Use the state/region
+                  control above, then refine with local bids.
                 </p>
                 <p>
-                  Efficiency choices of 1.00, 1.15, and 1.30 are planning multipliers, not SEER2 or IEER ratings. The ZIP on the
-                  quote form does not change this range and does not list local contractors.
-                </p>
-                <p>
-                  Do not subtract the federal{" "}
-                  <a
-                    href="https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit"
-                    className="text-pine underline"
-                  >
-                    energy efficient home improvement credit
-                  </a>{" "}
-                  (IRC §25C) from this range.{" "}
-                  <a
-                    href="https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb"
-                    className="text-pine underline"
-                  >
-                    IRS FS-2025-05
-                  </a>{" "}
-                  says that credit is not allowed for property placed in service after December 31, 2025, so do not deduct it
-                  from a 2026 installation cost. Earlier eligibility is not automatic. State and utility incentives are not
-                  estimated here and are not ruled out.
+                  Efficiency choices of 1.00, 1.15, and 1.30 are planning multipliers, not SEER2 or IEER ratings. The ZIP on
+                  the quote form does not change this range and does not list local contractors.
                 </p>
               </div>
             </>
@@ -400,11 +409,42 @@ export function CostCalculator({
         </ResultCard>
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <p className="mb-3 text-sm leading-6 text-muted-foreground">
-          The ZIP is for this quote request only. It does not change the planning range, and this page does not list local
-          contractors.
-        </p>
-        <LeadForm defaultJobType={jobType} context={context} />
+        {result ? (
+          showQuoteForm ? (
+            <LeadForm
+              defaultJobType={jobType}
+              context={context}
+              headline="Get formal quotes for your ZIP"
+              intro="Share your name, ZIP, and a phone or email. We can connect you with up to three licensed HVAC contractors for free formal quotes. This does not reserve a price."
+              submitLabel="Get free contractor quotes"
+            />
+          ) : (
+            <div className="rounded-2xl border border-pine/30 bg-card p-5">
+              <h2 className="text-2xl">Your free planning range is ready</h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                Want formal quotes from up to three licensed HVAC contractors for your ZIP code—for free? Continue when
+                you are ready. You can keep adjusting the calculator first.
+              </p>
+              <p className="mt-3 text-lg font-medium">
+                {formatMoney(result.low)} – {formatMoney(result.high)}
+              </p>
+              <Button type="button" className="mt-4 h-11 w-full" onClick={() => setShowQuoteForm(true)}>
+                Get free quotes from 3 contractors
+              </Button>
+              <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                No obligation. The ZIP is only used to route your request. It does not change the planning math above.
+              </p>
+            </div>
+          )
+        ) : (
+          <div className="rounded-2xl border bg-card p-5">
+            <h2 className="text-xl">Free cost range first</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Set the equipment, size, and state/region to see a 2026 planning range. The contractor quote form appears
+              after your estimate so you can decide whether you want local bids.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ export const tools = [
       "Screening estimate of residential heating and cooling in BTU/h and nominal tons, where one ton is 12,000 BTU/h. The suggested size is for a heat pump and follows the larger load. For air conditioning only, use the cooling result. Not an ACCA Manual J load calculation.",
     unit: "Tons",
     jobType: "heat-pump",
-    related: ["mini-split-size-calculator", "cfm-calculator", "hvac-replacement-cost-calculator"],
+    related: ["heat-pump-cost-calculator", "mini-split-size-calculator", "ac-replacement-cost-calculator"],
   },
   {
     slug: "mini-split-size-calculator",
@@ -32,7 +32,7 @@ export const tools = [
       "Estimate mini-split BTU/h for each room, then match a standard nameplate from 6,000 to 36,000. A screening size, not a Manual J.",
     unit: "BTU/h",
     jobType: "mini-split",
-    related: ["heat-pump-size-calculator", "cfm-calculator", "hvac-replacement-cost-calculator"],
+    related: ["mini-split-cost-calculator", "heat-pump-size-calculator", "hvac-replacement-cost-calculator"],
   },
   {
     slug: "air-changes-per-hour-calculator",
@@ -81,52 +81,82 @@ export const tools = [
   {
     slug: "hvac-replacement-cost-calculator",
     href: "/hvac-replacement-cost-calculator",
-    title: "HVAC Replacement Cost Calculator",
+    title: "2026 HVAC Replacement Cost Calculator & Estimator",
     shortTitle: "HVAC replacement cost",
     description:
-      "US residential planning range for replacing a central air conditioner, gas furnace, ducted heat pump, or ductless mini-split. Edit the bands, efficiency, ducts, and labor. The ZIP is for the quote request only.",
+      "US residential planning range for replacing a central air conditioner, gas furnace, ducted heat pump, or ductless mini-split. Adjust state/region, efficiency, ducts, and labor. The ZIP is for the quote request only.",
     unit: "Range",
     jobType: "not-sure",
     related: [
       "ac-replacement-cost-calculator",
-      "furnace-replacement-cost-calculator",
+      "heat-pump-cost-calculator",
       "commercial-hvac-cost-calculator",
     ],
   },
   {
     slug: "ac-replacement-cost-calculator",
     href: "/ac-replacement-cost-calculator",
-    title: "AC Replacement Cost Calculator",
+    title: "2026 AC Replacement Cost Calculator",
     shortTitle: "AC replacement cost",
     description:
-      "US residential planning range for a new central air conditioner only. Set tons, efficiency, duct reuse, and labor, then compare the span with local bids.",
+      "US residential planning range for a new central air conditioner only. Set tons, state/region, efficiency, duct reuse, and labor, then compare the span with local bids.",
     unit: "Range",
     jobType: "central-ac",
     related: [
       "hvac-replacement-cost-calculator",
-      "furnace-replacement-cost-calculator",
+      "heat-pump-cost-calculator",
       "heat-pump-size-calculator",
     ],
   },
   {
     slug: "furnace-replacement-cost-calculator",
     href: "/furnace-replacement-cost-calculator",
-    title: "Furnace Replacement Cost Calculator",
+    title: "2026 Furnace Replacement Cost Calculator",
     shortTitle: "Furnace replacement cost",
     description:
-      "US residential planning range for a standard or condensing gas furnace replacement. Adjust duct and labor multipliers, then request contractor quotes.",
+      "US residential planning range for a standard or condensing gas furnace replacement. Adjust state/region, duct, and labor multipliers, then request contractor quotes.",
     unit: "Range",
     jobType: "furnace",
     related: [
       "hvac-replacement-cost-calculator",
       "ac-replacement-cost-calculator",
-      "commercial-hvac-cost-calculator",
+      "heat-pump-cost-calculator",
+    ],
+  },
+  {
+    slug: "heat-pump-cost-calculator",
+    href: "/heat-pump-cost-calculator",
+    title: "2026 Heat Pump Cost Calculator",
+    shortTitle: "Heat pump cost",
+    description:
+      "US residential planning range for a ducted heat pump install or replacement. Prefill tons from the sizing calculator, then adjust region, efficiency, ducts, and labor.",
+    unit: "Range",
+    jobType: "heat-pump",
+    related: [
+      "heat-pump-size-calculator",
+      "hvac-replacement-cost-calculator",
+      "mini-split-cost-calculator",
+    ],
+  },
+  {
+    slug: "mini-split-cost-calculator",
+    href: "/mini-split-cost-calculator",
+    title: "2026 Mini-Split Cost Calculator",
+    shortTitle: "Mini-split cost",
+    description:
+      "US residential planning range for ductless mini-split installation by number of indoor units. Adjust region, efficiency, and labor, then request quotes.",
+    unit: "Range",
+    jobType: "mini-split",
+    related: [
+      "mini-split-size-calculator",
+      "heat-pump-cost-calculator",
+      "hvac-replacement-cost-calculator",
     ],
   },
   {
     slug: "commercial-hvac-cost-calculator",
     href: "/commercial-hvac-cost-calculator",
-    title: "Commercial HVAC Cost Calculator",
+    title: "2026 Commercial HVAC Cost Calculator",
     shortTitle: "Commercial HVAC cost",
     description:
       "Light-commercial planning ranges for packaged rooftop units, commercial splits, and VRF by tonnage. Built for US budgeting conversations, not engineered bids.",
@@ -135,7 +165,7 @@ export const tools = [
     related: [
       "hvac-replacement-cost-calculator",
       "ac-replacement-cost-calculator",
-      "furnace-replacement-cost-calculator",
+      "heat-pump-cost-calculator",
     ],
   },
 ] as const satisfies readonly Tool[];
