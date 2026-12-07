@@ -48,6 +48,7 @@ Copy `.env.example` to `.env.local`. All of them are optional.
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense publisher id (`ca-pub-…`). The ad script is not loaded until this is set. |
 | `NEXT_PUBLIC_ADSENSE_SLOT` | Ad unit slot id. The ad placement renders nothing until both this and the client id are set. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console verification token. Emits the google-site-verification meta tag when set. |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4 measurement ID (`G-XXXXXXXXXX`). The analytics tag is not loaded until this is set to a valid ID. Client-side route changes are also recorded as page views. |
 | `LEAD_WEBHOOK_URL` | If set, each accepted lead is also POSTed as JSON to this URL. The request still succeeds when the file log works and the webhook fails; the failure is written to the server log. |
 | `NEXT_PUBLIC_WAFFO_CHECKOUT_URL` | Optional override for the public Waffo hosted-checkout URL. When empty, the Live product URL in `src/config/checkout.ts` is used. Do not put API keys here. |
 
@@ -69,5 +70,5 @@ No database and no third-party account are required for the calculators or the l
 - Replace `replace-me@example.com` in `src/config/site.ts`.
 - Set `NEXT_PUBLIC_SITE_URL` to the live origin.
 - Decide where leads go (`LEAD_WEBHOOK_URL`) and review the consent sentence with whoever will contact those people.
-- Add AdSense and Search Console values only after those accounts exist.
+- Add AdSense, Search Console, and Google Analytics values only after those accounts exist.
 - The planning cost bands are round budgeting figures, not a price survey. Edit the defaults in `src/lib/calc/replacement-cost.ts` if you want different starting numbers.

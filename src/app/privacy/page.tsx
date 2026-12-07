@@ -57,7 +57,9 @@ export default function PrivacyPage() {
       </p>
       <p>
         Advertising loads only if an AdSense client id is configured. Until then, no ad script is added. If ads are
-        turned on later, the ad network’s own policy describes what it collects. This site is not directed at children.
+        turned on later, the ad network’s own policy describes what it collects. Google Analytics may run when it is
+        configured, in which case page views can be recorded; until then, no analytics script is added. This site is
+        not directed at children.
       </p>
       <p>
         Quote requests are also described on the{" "}
